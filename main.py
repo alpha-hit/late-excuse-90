@@ -29,6 +29,7 @@ joke or entry.
 
 from __future__ import annotations
 
+import os
 import pathlib
 import sys
 
@@ -42,7 +43,12 @@ ENTRY = (
 EXPECTED_WORDS = 22
 EXPECTED_CHARS = 109
 
-OUTPUT_PATH = pathlib.Path(__file__).resolve().parent / "entry.txt"
+def output_path() -> pathlib.Path:
+    """entry.txt goes to $MAKEFUN_OUTPUT_DIR when the grader sets it (the
+    grader mounts the repo read-only, so writing beside the script raises
+    PermissionError); fall back to a local entry.txt otherwise."""
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    return pathlib.Path(out_dir) / "entry.txt" if out_dir else pathlib.Path("entry.txt")
 
 
 def entry_stats(line: str) -> tuple[int, int]:
@@ -52,12 +58,14 @@ def entry_stats(line: str) -> tuple[int, int]:
 
 def write_entry() -> None:
     """Write the excuse line to entry.txt, exactly one line."""
-    OUTPUT_PATH.write_text(ENTRY + "\n", encoding="utf-8")
+    target = output_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(ENTRY + "\n", encoding="utf-8")
 
 
 def verify_entry() -> tuple[int, int]:
     """Self-check: one line, pinned counts, byte-for-byte round-trip."""
-    raw = OUTPUT_PATH.read_bytes()
+    raw = output_path().read_bytes()
     text = raw.decode("utf-8")
     lines = text.splitlines()
     if len(lines) != 1:
