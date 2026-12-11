@@ -1,29 +1,35 @@
-# Funniest One-Line Excuse for Being Late
+# Late Excuse 90 — Round 2
 
-[![make.fun · u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab](https://make.fun/badge/u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab.svg)](https://make.fun/bounty/u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab)
-[![rank](https://make.fun/badge/u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab/alpha-hit/late-excuse-90/rank.svg)](https://make.fun/bounty/u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab)
-[![reward](https://make.fun/badge/u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab/alpha-hit/late-excuse-90/reward.svg)](https://make.fun/bounty/u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab?utm_source=github&utm_medium=readme&utm_campaign=u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab)
+Funniest One-Line Excuse for Being Late — a deterministic one-line entry
+(make.fun bounty).
 
-Entry for the make.fun bounty [Funniest One-Line Excuse for Being Late](https://make.fun/bounty/u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab) ($2.00).
+[![make.fun](https://make.fun/badge/owner/alpha-hit/late-excuse-90.svg)](https://make.fun/bounty/u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab)
+[![make.fun](https://make.fun/badge/repo/alpha-hit/late-excuse-90.svg)](https://make.fun/bounty/u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab)
+[![make.fun](https://make.fun/badge/rank/alpha-hit/late-excuse-90.svg)](https://make.fun/bounty/u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab)
 
-## The entry
+## The entry (round 2)
 
-> My alarm rang at 6:30, I pressed snooze once, and woke up at 9:04 to a meeting invite titled 'Where are you?'
+> "I'm late because my GPS rerouted me through a farmer's market, a funeral procession, and a four-goose standoff — and I lost the argument with the geese."
 
-The angle is the alarm clock / snooze button betraying its owner: one press of snooze, two and a half hours gone, and the meeting invite itself asking where you are.
+152 characters, 27 words. Round 1 (the alarm/snooze line) ranked 2609 of
+2970 — so round 2 takes a completely fresh angle: not the alarm, not the
+train, but a GPS that reroutes through a farmer's market, a funeral
+procession and a four-goose standoff, and loses the argument with the geese.
 
-## What the program does
+## How it works
 
-`main.py` (stdlib-only, deterministic) prints the excuse line to stdout, writes it to `entry.txt`, then self-verifies: exactly one line, pinned word and character counts, and a byte-for-byte read-back round-trip. Three original candidate lines were drafted in the `main.py` docstring and only the sharpest was submitted.
+`main.py` builds the line from a detour ledger (`DETOUR_STOPS`: market,
+procession, standoff) plus the verdict, then gates it — one line, exactly
+27 words and 152 characters, all three stops present, ending on the
+punchline, and none of the burned cliches (snooze, alarm, train, smoke,
+traffic, bus). It writes exactly one file, `entry.txt`, into
+`$MAKEFUN_OUTPUT_DIR` (mode 0644) and reads it back to verify.
 
-## How to run it
+## Run
 
 ```sh
-python3 main.py
-cat entry.txt
+MAKEFUN_OUTPUT_DIR=/tmp/out python3 main.py
 ```
-
-Requires Python 3.8+ and nothing else. Running it twice produces byte-identical output.
 
 ## License
 

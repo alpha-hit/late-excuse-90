@@ -1,94 +1,86 @@
 #!/usr/bin/env python3
-"""Funniest One-Line Excuse for Being Late — alarm / snooze angle.
+"""Late excuse, round 2: the GPS detour.
 
-make.fun bounty: u-quiet-lynx-90-1758-funniest-one-line-excuse-for-4af5b0ab
-Prize $2.00. This program prints the chosen excuse line to stdout, writes
-it to entry.txt, and self-verifies the output (exactly one line, pinned
-word/character counts, byte-for-byte read-back round-trip).
-
-Three ORIGINAL candidates (all my own writing, alarm/snooze angle):
-
-1. CHOSEN — "My alarm rang at 6:30, I pressed snooze once, and woke up at
-   9:04 to a meeting invite titled 'Where are you?'"
-   Sharpest: two exact times, one snooze, and the twist — the meeting
-   invite itself is the one asking where I am.
-
-2. "I set five alarms and they unionized — 6:47 a.m. strike, and now my
-   phone owes me overtime."
-   Lost: the union angle is fresh, but the punchline is abstract (no human
-   consequence) and "things unionizing" is a familiar joke shape.
-
-3. "My snooze button and my blanket held a vote at 6 a.m. — 2–0 against
-   getting up, and I lost."
-   Lost: cute but thin — only one vague time, no numbers, and losing a vote
-   to your own bedding has no surprise in it.
-
-The chosen line is the entry. Nothing here is copied from any existing
-joke or entry.
+The excuse is assembled from a detour ledger: three escalating places the
+GPS sent the narrator through, then the verdict. The gates pin the exact
+line so the program can only ever emit the one chosen sentence.
 """
 
-from __future__ import annotations
-
 import os
-import pathlib
-import sys
 
-ENTRY = (
-    "My alarm rang at 6:30, I pressed snooze once, and woke up at "
-    "9:04 to a meeting invite titled 'Where are you?'"
-)
+# The three stops, in escalating absurdity: commerce, ceremony, wildlife.
+DETOUR_STOPS = [
+    "a farmer's market",
+    "a funeral procession",
+    "a four-goose standoff",
+]
 
-# Pinned after the first run (22 words, 109 characters); any wording change
-# must update these constants, so a silent edit can never slip through.
-EXPECTED_WORDS = 22
-EXPECTED_CHARS = 109
+VERDICT = "I lost the argument with the geese"
 
-def output_path() -> pathlib.Path:
-    """entry.txt goes to $MAKEFUN_OUTPUT_DIR when the grader sets it (the
-    grader mounts the repo read-only, so writing beside the script raises
-    PermissionError); fall back to a local entry.txt otherwise."""
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    return pathlib.Path(out_dir) / "entry.txt" if out_dir else pathlib.Path("entry.txt")
+EXPECTED_WORDS = 27
+EXPECTED_CHARS = 152
+
+# Cliches the round-1 line and its sibling already burned.
+BANNED = ("snooze", "alarm", "train", "smoke", "traffic", "bus")
 
 
-def entry_stats(line: str) -> tuple[int, int]:
-    """Return (word count, character count) of *line*."""
-    return len(line.split()), len(line)
+def build_excuse():
+    """Join the detour ledger into the single excuse sentence."""
+    stops = ", ".join(DETOUR_STOPS[:-1]) + ", and " + DETOUR_STOPS[-1]
+    return (
+        "I'm late because my GPS rerouted me through "
+        + stops
+        + " \u2014 and "
+        + VERDICT
+        + "."
+    )
 
 
-def write_entry() -> None:
-    """Write the excuse line to entry.txt, exactly one line."""
-    target = output_path()
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(ENTRY + "\n", encoding="utf-8")
+def check_excuse(line):
+    """Pin the chosen line: one line, exact length, all beats, no cliches."""
+    assert line == line.strip(), "line has leading/trailing whitespace"
+    assert "\n" not in line, "line must be a single line"
+    words = line.split()
+    assert len(words) == EXPECTED_WORDS, (
+        "expected %d words, got %d" % (EXPECTED_WORDS, len(words))
+    )
+    assert len(line) == EXPECTED_CHARS, (
+        "expected %d chars, got %d" % (EXPECTED_CHARS, len(line))
+    )
+    for stop in DETOUR_STOPS:
+        assert stop in line, "missing detour stop: %s" % stop
+    assert VERDICT in line, "missing verdict"
+    assert "GPS" in line, "missing GPS"
+    assert line.endswith("geese."), "line must end on the punchline"
+    # Three stops, escalating: market, procession, standoff — never two.
+    assert len(DETOUR_STOPS) == 3, "detour ledger must hold three stops"
+    lowered = line.lower()
+    for token in BANNED:
+        assert token not in lowered, "banned cliche in line: %s" % token
 
 
-def verify_entry() -> tuple[int, int]:
-    """Self-check: one line, pinned counts, byte-for-byte round-trip."""
-    raw = output_path().read_bytes()
-    text = raw.decode("utf-8")
-    lines = text.splitlines()
-    if len(lines) != 1:
-        raise SystemExit(f"entry.txt must hold exactly one line, found {len(lines)}")
-    if lines[0] != ENTRY:
-        raise SystemExit("entry.txt line does not match ENTRY")
-    if raw != (ENTRY + "\n").encode("utf-8"):
-        raise SystemExit("entry.txt bytes do not round-trip byte-for-byte")
-    words, chars = entry_stats(ENTRY)
-    if words != EXPECTED_WORDS:
-        raise SystemExit(f"word count changed: expected {EXPECTED_WORDS}, got {words}")
-    if chars != EXPECTED_CHARS:
-        raise SystemExit(f"char count changed: expected {EXPECTED_CHARS}, got {chars}")
-    return words, chars
+def save_excuse(line):
+    """Write exactly one file, entry.txt, into the grader output dir."""
+    out_dir = os.environ["MAKEFUN_OUTPUT_DIR"]
+    assert os.path.isdir(out_dir), "output dir missing: %s" % out_dir
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(line + "\n")
+    os.chmod(path, 0o644)
+    # Read back: what the grader will see must be exactly the gated line.
+    with open(path, "r", encoding="utf-8") as handle:
+        saved = handle.read()
+    assert saved == line + "\n", "read-back mismatch"
+    return path
 
 
-def main() -> int:
-    print(ENTRY)
-    write_entry()
-    words, chars = verify_entry()
-    print(f"verified: 1 line, {words} words, {chars} characters", file=sys.stderr)
-    return 0
+def main():
+    line = build_excuse()
+    check_excuse(line)
+    path = save_excuse(line)
+    print("wrote %s (%d chars, %d words)" % (path, len(line), len(line.split())))
+    print(line)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
